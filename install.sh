@@ -146,7 +146,7 @@ install_mac_packages() {
   fi
 
   step "Actualizaciones automáticas de Homebrew"
-  if brew autoupdate status 2>/dev/null | grep -q 'installed and running'; then
+  if grep -q 'installed and running' <<<"$(brew autoupdate status 2>/dev/null)"; then
     info "ya activas"
   else
     run brew tap domt4/autoupdate
@@ -189,7 +189,7 @@ install_fedora_packages() {
     run sudo systemctl enable --now docker
   fi
   # id -nG "$USER" lee los grupos guardados, no los de la sesión actual (que no cambian hasta volver a entrar)
-  if id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
+  if grep -qx docker <<<"$(id -nG "$USER" | tr ' ' '\n')"; then
     info "$USER ya está en el grupo docker"
   else
     sudo_once
