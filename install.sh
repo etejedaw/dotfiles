@@ -22,7 +22,6 @@ readonly DOTFILES PACKAGES BACKUP_DIR NVM_RELEASE LOG
 # Los define main al empezar y desde ahí no cambian
 DRY_RUN=no
 OS=
-KDE=no
 
 # --- Utilidades ---
 
@@ -65,38 +64,6 @@ tilde() { case $1 in "$HOME"/*) printf '~%s' "${1#"$HOME"}";; *) printf '%s' "$1
 # Lee una lista de packages/ sin comentarios ni líneas vacías
 list() { sed 's/#.*//' "$PACKAGES/$1" | xargs -n1; }
 
-is_gnome() { [[ $OS == Linux && $KDE == no ]]; }
-
-# Agrega un valor a una lista de gsettings, si no está ya
-gsettings_add() {
-  local schema=$1 key=$2 value=$3 list
-  list=$(gsettings get "$schema" "$key")
-  [[ $list == *"'$value'"* ]] && return
-  list=${list#@as }
-  if [[ $list == '[]' ]]; then list="['$value']"; else list="${list%]}, '$value']"; fi
-  run gsettings set "$schema" "$key" "$list"
-}
-
-# Cambia un valor de gsettings, si no lo tiene ya. $1 = schema (con ruta, si es relocatable), $2 = clave,
-# $3 = valor en formato GVariant
-gsettings_set() {
-  if [[ "$(gsettings get "$1" "$2")" == "$3" ]]; then
-    info "ya configurado: $2"
-  else
-    run gsettings set "$1" "$2" "$3"
-  fi
-}
-
-# Atajo personalizado de GNOME. $1 = id, $2 = nombre, $3 = comando, $4 = atajo
-gnome_shortcut() {
-  local path="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/$1/"
-  local schema="org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path"
-  gsettings_add org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$path"
-  run gsettings set "$schema" name "'$2'"
-  run gsettings set "$schema" command "'$3'"
-  run gsettings set "$schema" binding "'$4'"
-}
-
 # --- Inicio ---
 
 # Una opción desconocida detiene todo: con un --dry-run mal escrito se haría la instalación real
@@ -134,13 +101,9 @@ detect_system() {
   esac
   [[ $EUID -eq 0 ]] && { echo "No ejecutes install.sh como root: usa tu usuario (pide sudo cuando lo necesita)." >&2; exit 1; }
 
-  # Escritorio: se detecta por lo instalado, así funciona también por SSH. En Fedora solo se soportan KDE y GNOME.
-  if [[ $OS == Linux ]]; then
-    if command -v plasmashell >/dev/null; then
-      KDE=yes
-    elif ! command -v gnome-shell >/dev/null; then
-      echo "No se encontró KDE ni GNOME: solo se soporta Fedora con escritorio." >&2; exit 1
-    fi
+  # Escritorio: se detecta por lo instalado, así funciona también por SSH. En Fedora solo se soporta KDE.
+  if [[ $OS == Linux ]] && ! command -v plasmashell >/dev/null; then
+    echo "No se encontró KDE: en Fedora solo se soporta KDE Plasma." >&2; exit 1
   fi
 }
 
@@ -249,7 +212,7 @@ install_fedora_packages() {
 }
 
 # custom-packages baja de GitHub lo que no está en dnf ni en Flathub (en Fedora: AFFiNE, git-flow-next, lazygit,
-# lazydocker, balenaEtcher, Vicinae y su extensión para GNOME) o que Homebrew no deja instalar (en Mac: MarkText).
+# lazydocker, yazi, balenaEtcher y Vicinae) o que Homebrew no deja instalar (en Mac: MarkText).
 # Solo instala los que faltan; las actualizaciones son a mano, con `custom-packages update`.
 # Si falla (GitHub caído, por ejemplo), se avisa y el resto de la instalación sigue.
 install_custom_packages() {
@@ -325,55 +288,9 @@ link_dotfiles() {
   else
     stow_pkg vscodium 'Library'
     stow_pkg vicinae
-    if [[ $KDE == yes ]]; then stow_pkg konsole; else stow_pkg ghostty; fi
+    stow_pkg konsole
   fi
   run chmod 600 "$DOTFILES/ssh/.ssh/config"
-}
-
-# En KDE, los atajos de Vicinae salen del .desktop del paquete vicinae y lo arranca ~/.config/autostart.
-# En GNOME hay que registrarlo todo con gsettings.
-configure_vicinae_gnome() {
-  step "Vicinae en GNOME"
-  # Arranca el servidor con la sesión gráfica. Sin --now: por SSH no hay sesión gráfica donde arrancarlo.
-  if systemctl --user is-enabled --quiet vicinae.service 2>/dev/null; then
-    info "servicio ya habilitado"
-  else
-    run systemctl --user enable vicinae.service
-  fi
-  # Sin sesión gráfica, gsettings no guarda los cambios (y no avisa)
-  if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
-    warn "sin sesión gráfica (¿SSH?): la extensión y los atajos de Vicinae se aplicarán al ejecutar install.sh desde el escritorio"
-    return
-  fi
-  # La instala custom-packages; GNOME la carga al volver a entrar a la sesión
-  gsettings_add org.gnome.shell enabled-extensions vicinae@dagimg-dot
-  # Los mismos atajos que en KDE. GNOME usa Super+Espacio para cambiar el idioma del teclado: se deja solo en la
-  # tecla de idioma del teclado.
-  if [[ $(gsettings get org.gnome.desktop.wm.keybindings switch-input-source) == *"'<Super>space'"* ]]; then
-    run gsettings set org.gnome.desktop.wm.keybindings switch-input-source "['XF86Keyboard']"
-    run gsettings set org.gnome.desktop.wm.keybindings switch-input-source-backward "['<Shift>XF86Keyboard']"
-  fi
-  gnome_shortcut vicinae Vicinae 'vicinae toggle' '<Super>space'
-  gnome_shortcut vicinae-clipboard 'Vicinae clipboard' \
-    'vicinae deeplink vicinae://launch/clipboard/history?toggle=true' '<Super><Shift>v'
-}
-
-# Sin esta extensión GNOME no muestra íconos en la bandeja, como el de Nextcloud; KDE los muestra sin nada extra.
-# No va en packages/dnf porque depende de gnome-shell: en KDE lo arrastraría.
-enable_gnome_appindicator() {
-  step "Íconos en la bandeja de GNOME (AppIndicator)"
-  if rpm -q gnome-shell-extension-appindicator >/dev/null 2>&1; then
-    info "extensión ya instalada"
-  else
-    sudo_once
-    run sudo dnf install -y gnome-shell-extension-appindicator
-  fi
-  # Sin sesión gráfica, gsettings no guarda los cambios (y no avisa)
-  if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
-    warn "sin sesión gráfica (¿SSH?): la extensión AppIndicator se activará al ejecutar install.sh desde el escritorio"
-    return
-  fi
-  gsettings_add org.gnome.shell enabled-extensions appindicatorsupport@rgcjonas.gmail.com
 }
 
 # La llave que ssh/.ssh/config usa para github.com. Sin passphrase, para que el script no se detenga a pedirla.
@@ -388,7 +305,7 @@ create_ssh_key() {
   fi
 }
 
-# --- 3. Fuente y terminal ---
+# --- 3. Fuente ---
 
 install_font() {
   step "Fuente JetBrainsMono Nerd Font"
@@ -408,17 +325,6 @@ install_font() {
     run bash -o pipefail -c "curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz | tar -xJ -C '$font_dir'"
     run fc-cache -f
   fi
-}
-
-install_ghostty_gnome() {
-  step "Ghostty (terminal de GNOME)"
-  if rpm -q ghostty >/dev/null 2>&1; then
-    info "ya instalado"
-    return
-  fi
-  sudo_once
-  run sudo dnf copr enable -y scottames/ghostty
-  run sudo dnf install -y ghostty
 }
 
 # --- 4. Oh My Zsh, Powerlevel10k y plugins ---
@@ -591,9 +497,6 @@ print_manual_steps() {
     echo "    - p10k configure, si los íconos no se ven bien"
     echo "    - Docker: abrir Docker Desktop una vez para aceptar la licencia"
   fi
-  if is_gnome; then
-    echo "    - GNOME: cerrar sesión y volver a entrar, para que carguen las extensiones de Vicinae y AppIndicator y arranque el servidor de Vicinae"
-  fi
   if [[ $DOCKER_GROUP_ADDED == yes ]]; then
     echo "    - Docker: cerrar sesión y volver a entrar para usar docker sin sudo"
   fi
@@ -611,8 +514,8 @@ main() {
   trap on_exit EXIT
   start_log "$@"
   detect_system
-  readonly OS KDE
-  step "Sistema: $OS · KDE: $KDE · dry-run: $DRY_RUN"
+  readonly OS
+  step "Sistema: $OS · dry-run: $DRY_RUN"
   local repo_status_before
   repo_status_before=$(git -C "$DOTFILES" status --porcelain 2>/dev/null || true)
 
@@ -621,14 +524,9 @@ main() {
   install_herdr
 
   link_dotfiles
-  if is_gnome; then
-    configure_vicinae_gnome
-    enable_gnome_appindicator
-  fi
   create_ssh_key
 
   install_font
-  if is_gnome; then install_ghostty_gnome; fi
 
   install_oh_my_zsh
   install_powerlevel10k

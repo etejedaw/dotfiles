@@ -18,7 +18,7 @@ readonly BIN LOG
 if [[ $(uname) == Darwin ]]; then
   PKGS=(marktext)
 else
-  PKGS=(affine gitflow lazygit lazydocker etcher vicinae)  # en GNOME se agrega vicinaegnome, la extensión de Vicinae
+  PKGS=(affine gitflow lazygit lazydocker yazi etcher vicinae)
 fi
 
 # --- Programas ---
@@ -73,6 +73,18 @@ lazydocker_version() {
 }
 lazydocker_install() { mkdir -p "$BIN" && tar -xzf "$1" -C "$BIN" lazydocker; }
 
+yazi_name=yazi
+yazi_repo=sxyazi/yazi
+case "$(uname -m)" in
+  aarch64) yazi_asset='aarch64-unknown-linux-gnu\.zip$' ;;
+  *) yazi_asset='x86_64-unknown-linux-gnu\.zip$' ;;
+esac
+yazi_version() {
+  [[ -x $BIN/yazi ]] || return 0
+  "$BIN/yazi" --version 2>/dev/null | awk '/Version:/ {print $2}' | grep . || echo '?'
+}
+yazi_install() { mkdir -p "$BIN" && unzip -joq "$1" '*/yazi' '*/ya' -d "$BIN"; }
+
 etcher_name=balenaEtcher
 etcher_repo=balena-io/etcher
 etcher_asset='x86_64\.rpm$'
@@ -99,18 +111,6 @@ vicinae_install() {
   curl -fsSL https://vicinae.com/install -o "$script" && sudo bash "$script" --appimage "$1" \
     && sudo chmod -R a+rX /usr/local/lib/vicinae
 }
-
-# Solo en GNOME. install.sh la activa; hace falta cerrar sesión y volver a entrar para que GNOME la cargue.
-vicinaegnome_name=vicinae-gnome
-vicinaegnome_repo=vicinaehq/gnome-extension
-vicinaegnome_asset='shell-extension.*\.zip$'
-vicinaegnome_version() {
-  local meta="$HOME/.local/share/gnome-shell/extensions/vicinae@dagimg-dot/metadata.json"
-  [[ -f $meta ]] || return 0
-  jq -r '."version-name" // empty' "$meta" | grep . || echo '?'
-}
-vicinaegnome_install() { gnome-extensions install --force "$1"; }
-command -v gnome-shell >/dev/null && PKGS+=(vicinaegnome)
 
 # Solo en Mac: Homebrew desactivó su cask porque no pasa Gatekeeper (la app tiene firma ad-hoc, sin notarizar).
 # Bajada con curl no queda en cuarentena, así que abre sin el aviso de Gatekeeper.

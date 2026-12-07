@@ -11,3 +11,12 @@ alias less='bat --paging=always'
 alias zshconfig="nano ~/.zshrc"
 alias p10k-update='git -C ~/.oh-my-zsh/custom/themes/powerlevel10k pull'
 alias yolo='claude --dangerously-skip-permissions'
+
+y() {
+  local tmp cwd
+  tmp="$(mktemp -t yazi-cwd.XXXXXX)"
+  command yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [[ -n $cwd && $cwd != "$PWD" && -d $cwd ]] && builtin cd -- "$cwd"
+  command rm -f -- "$tmp"
+}

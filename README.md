@@ -1,6 +1,6 @@
 # .dotfiles
 
-Mi configuración personal para Fedora (KDE y GNOME) y macOS: la shell, git, ssh, el editor, la terminal y la lista de todo lo que instalo. Con un `git clone` y un `./install.sh`, un equipo recién formateado queda como los demás.
+Mi configuración personal para Fedora KDE y macOS: la shell, git, ssh, el editor, la terminal y la lista de todo lo que instalo. Con un `git clone` y un `./install.sh`, un equipo recién formateado queda como los demás.
 
 Si llegaste aquí buscando ideas para tus propios dotfiles, siéntete libre de copiar lo que te sirva. Está pensado para leerse: cada decisión tiene su porqué más abajo.
 
@@ -15,8 +15,8 @@ Si llegaste aquí buscando ideas para tus propios dotfiles, siéntete libre de c
 | `herdr` | `config.toml` de herdr, el multiplexor de agentes |
 | `vscodium` | `settings.json` de VSCodium y la lista de extensiones |
 | `konsole` | Perfil de Konsole (zsh + JetBrainsMono Nerd Font) |
-| `vicinae` | Configuración del lanzador Vicinae y, en KDE, atajo a su historial del portapapeles |
-| `ghostty` | Terminal Ghostty (JetBrainsMono Nerd Font) |
+| `vicinae` | Configuración del lanzador Vicinae y atajo a su historial del portapapeles |
+| `ghostty` | Terminal Ghostty del Mac (JetBrainsMono Nerd Font) |
 
 Para ver en qué equipo va cada paquete, mira [Qué se sincroniza con Stow entre los equipos](#qué-se-sincroniza-con-stow-entre-los-equipos).
 
@@ -24,13 +24,10 @@ Además de los archivos de configuración, `install.sh` instala:
 
 - Los paquetes de `packages/` (ver [Listas de paquetes](#listas-de-paquetes)).
 - En Mac, las actualizaciones automáticas de Homebrew ([homebrew-autoupdate](https://github.com/DomT4/homebrew-autoupdate)): cada 12 horas y al iniciar sesión actualiza fórmulas y casks y limpia las versiones viejas.
-- En GNOME, la configuración del lanzador [Vicinae](https://vicinae.com) (lo instala `custom-packages`): lo arranca con la sesión (servicio de systemd), activa su [extensión de GNOME](https://github.com/vicinaehq/gnome-extension) y crea los mismos atajos que en KDE: Super+Espacio abre Vicinae y Super+Shift+V su historial del portapapeles. Para eso le quita Super+Espacio al cambio de idioma del teclado.
-- En GNOME, la extensión [AppIndicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) (de dnf, activada con `gsettings`), para que se vean los íconos en la bandeja, como el de Nextcloud. KDE los muestra sin nada extra.
-- El comando [`custom-packages`](#custom-packages), que instala y actualiza desde su última release en GitHub los programas que no están en los gestores de paquetes. En Fedora, los que no están en dnf ni en Flathub: AFFiNE (`.flatpak`; en Mac viene de brew), [git-flow-next](https://github.com/gittower/git-flow-next), [lazygit](https://github.com/jesseduffield/lazygit) y [lazydocker](https://github.com/jesseduffield/lazydocker) (binarios en `~/.local/bin`; en Mac vienen de brew), [balenaEtcher](https://github.com/balena-io/etcher) (`.rpm`), [Vicinae](https://github.com/vicinaehq/vicinae) (AppImage que instala su script oficial en `/usr/local`) y, solo en GNOME, la extensión de Vicinae. En Mac, [MarkText](https://github.com/marktext/marktext) (`.zip` que queda en `/Applications`), porque Homebrew desactivó su cask. `install.sh` instala los que falten con `custom-packages install -y`; las actualizaciones son a mano, con `custom-packages update`.
+- El comando [`custom-packages`](#custom-packages), que instala y actualiza desde su última release en GitHub los programas que no están en los gestores de paquetes. En Fedora, los que no están en dnf ni en Flathub: AFFiNE (`.flatpak`; en Mac viene de brew), [git-flow-next](https://github.com/gittower/git-flow-next), [lazygit](https://github.com/jesseduffield/lazygit), [lazydocker](https://github.com/jesseduffield/lazydocker) y [yazi](https://github.com/sxyazi/yazi) (binarios en `~/.local/bin`; en Mac vienen de brew), [balenaEtcher](https://github.com/balena-io/etcher) (`.rpm`) y [Vicinae](https://github.com/vicinaehq/vicinae) (AppImage que instala su script oficial en `/usr/local`). En Mac, [MarkText](https://github.com/marktext/marktext) (`.zip` que queda en `/Applications`), porque Homebrew desactivó su cask. `install.sh` instala los que falten con `custom-packages install -y`; las actualizaciones son a mano, con `custom-packages update`.
 - En Fedora, activa el servicio de Docker y agrega tu usuario al grupo `docker`, para usarlo sin `sudo` (después de volver a entrar a la sesión).
 - La llave SSH para GitHub (`~/.ssh/id_ed25519`, sin passphrase), si no existe. Se sube a GitHub con `gh auth login -p ssh`, en los pasos manuales.
 - La fuente JetBrainsMono Nerd Font.
-- En GNOME, la terminal [Ghostty](https://ghostty.org), del COPR comunitario `scottames/ghostty`: no está en los repos oficiales de Fedora ni en Flathub. En Mac viene de brew y en KDE la terminal sigue siendo Konsole.
 - Oh My Zsh, Powerlevel10k y los plugins `zsh-autosuggestions` y `zsh-syntax-highlighting`.
 - nvm con Node LTS, con `lts/*` como versión por defecto: cuando sale una LTS nueva e instalas esa versión, pasa a ser la de por defecto.
 - herdr, con su propio instalador en Mac y en Fedora: queda en `~/.local/bin` y se actualiza con `herdr update`, no con `brew` ni `dnf`.
@@ -48,7 +45,7 @@ Además de los archivos de configuración, `install.sh` instala:
 ├── herdr/          .config/herdr/config.toml
 ├── vscodium/       settings.json (una sola copia para Linux y Mac) + extensions
 ├── konsole/        perfil de Konsole
-├── vicinae/        settings.json de Vicinae y atajo Meta+Shift+V al historial del portapapeles (el atajo, solo KDE)
+├── vicinae/        settings.json de Vicinae y atajo Meta+Shift+V al historial del portapapeles
 ├── ghostty/        .config/ghostty/config.ghostty
 ├── custom-packages/ comando que instala y actualiza los programas de GitHub
 ├── packages/       listas de lo que se instala en cada sistema
@@ -94,7 +91,6 @@ Hay cosas que no pueden (o no deben) estar en un repo público. Al terminar, `in
 - **IPs de los servidores:** crear `~/.ssh/config.d/hosts` (ver [SSH](#ssh)).
 - **Secretos:** tokens y contraseñas en `~/.secrets` (solo `export`, permisos 600).
 - **Cosas de un solo equipo:** alias y funciones en `~/.zshrc.local`, y configuración de git en `~/.gitconfig.local` (ver [git](#git)).
-- **GNOME:** cerrar sesión y volver a entrar, para que GNOME cargue la extensión de Vicinae y arranque su servidor.
 - **Docker (Fedora):** cerrar sesión y volver a entrar, si el script te acaba de agregar al grupo `docker`.
 - **Docker (Mac):** abrir Docker Desktop una vez para aceptar la licencia y terminar la instalación.
 - **Mac:** `p10k configure` si los íconos no se ven bien.
@@ -119,7 +115,7 @@ Para comprobar que quedó bien: `ls -la ~/.zshrc` tiene que mostrar `-> .dotfile
 
 ### Qué se instala en cada equipo
 
-`install.sh` decide según el sistema y el escritorio. El escritorio se detecta por lo que hay instalado (`plasmashell` o `gnome-shell`), así que funciona igual si lo ejecutas por SSH. En Fedora solo se soportan KDE y GNOME: si no encuentra ninguno de los dos, el script se detiene sin cambiar nada.
+`install.sh` decide según el sistema. En Fedora solo se soporta KDE Plasma: se detecta por lo que hay instalado (`plasmashell`), así que funciona igual si lo ejecutas por SSH, y si no lo encuentra el script se detiene sin cambiar nada.
 
 Los programas de cada sistema están en el directorio `packages/` (ver [Listas de paquetes](#listas-de-paquetes)), y `packages/equivalencias.md` muestra qué programa cumple cada función en cada equipo.
 
@@ -127,19 +123,19 @@ Los programas de cada sistema están en el directorio `packages/` (ver [Listas d
 
 Los paquetes de Stow que se enlazan en cada equipo. Un cambio en uno de ellos llega a los demás equipos con un `git pull`.
 
-| | Fedora KDE | Fedora GNOME | Mac |
-|---|---|---|---|
-| `zsh git ssh claude herdr vscodium custom-packages` | ✓ | ✓ | ✓ |
-| `vicinae` | ✓ | ✓ | |
-| `konsole` | ✓ | | |
-| `ghostty` | | ✓ | ✓ |
+| | Fedora KDE | Mac |
+|---|---|---|
+| `zsh git ssh claude herdr vscodium custom-packages` | ✓ | ✓ |
+| `vicinae` | ✓ | |
+| `konsole` | ✓ | |
+| `ghostty` | | ✓ |
 
 ### zsh
 
 `.zshrc` es común a todos los sistemas y carga tres archivos de `~/.config/zsh/`:
 
 - `linux.zsh` o `mac.zsh`, según `uname`. Se cargan **antes** de Oh My Zsh, porque definen rutas que Oh My Zsh necesita al arrancar (los highlighters y el `FPATH` de Homebrew).
-- `aliases.zsh`, **después** de Oh My Zsh, para que mis alias (`ll`, `la`…) pisen los que trae. `cat` es un alias de `bat`, con colores y números de línea; en un pipe o hacia un archivo, `bat` se comporta igual que `cat`. Para el `cat` de verdad: `command cat`.
+- `aliases.zsh`, **después** de Oh My Zsh, para que mis alias (`ll`, `la`…) pisen los que trae. `cat` es un alias de `bat`, con colores y números de línea; en un pipe o hacia un archivo, `bat` se comporta igual que `cat`. Para el `cat` de verdad: `command cat`. `y` abre [yazi](https://github.com/sxyazi/yazi) y, al salir, deja la terminal en la carpeta donde estabas en yazi (con `yazi` a secas, la terminal se queda donde estaba).
 
 Al final se cargan, si existen, dos archivos que no están en el repo:
 
@@ -216,7 +212,7 @@ Todas son texto plano: un paquete por línea, y se ignoran los comentarios (`#`)
 
 ### custom-packages
 
-Algunos programas no están en los gestores de paquetes y se bajan de su release en GitHub. En Fedora son los que no están en dnf ni en Flathub: AFFiNE, git-flow-next, lazygit, lazydocker, balenaEtcher, Vicinae y, solo en GNOME (si existe `gnome-shell`), la extensión de Vicinae. En Mac es MarkText, porque Homebrew desactivó su cask en septiembre de 2026 (no pasa Gatekeeper). Como los gestores de paquetes no los siguen, `custom-packages` compara la versión instalada con la última release y los instala o actualiza. `install.sh` lo enlaza en `~/.local/bin` e instala los que falten (`custom-packages install -y`; con `--dry-run`, solo `custom-packages ls`). Nunca los actualiza: eso queda para `custom-packages update`. Si falla, por ejemplo porque GitHub no responde, `install.sh` avisa y sigue con el resto.
+Algunos programas no están en los gestores de paquetes y se bajan de su release en GitHub. En Fedora son los que no están en dnf ni en Flathub: AFFiNE, git-flow-next, lazygit, lazydocker, yazi, balenaEtcher y Vicinae. En Mac es MarkText, porque Homebrew desactivó su cask en septiembre de 2026 (no pasa Gatekeeper). Como los gestores de paquetes no los siguen, `custom-packages` compara la versión instalada con la última release y los instala o actualiza. `install.sh` lo enlaza en `~/.local/bin` e instala los que falten (`custom-packages install -y`; con `--dry-run`, solo `custom-packages ls`). Nunca los actualiza: eso queda para `custom-packages update`. Si falla, por ejemplo porque GitHub no responde, `install.sh` avisa y sigue con el resto.
 
 ```bash
 custom-packages ls            # lista cada programa con su versión instalada y la última, sin cambiar nada
@@ -236,7 +232,7 @@ sudo dnf upgrade -y && flatpak update -y && custom-packages update -y
 
 Para consultar las releases usa la API de GitHub, con una consulta por programa. Si hay token (`GITHUB_TOKEN` o, si no, el de `gh`), lo usa: así GitHub permite 5000 consultas por hora en vez de 60 por IP. El token va en un archivo de cabeceras y no como argumento de `curl`, para que no aparezca en la lista de procesos. Si se agota el límite, avisa a qué hora se renueva y muestra solo las versiones instaladas.
 
-Cada programa se define en el script con cinco cosas: nombre, repo de GitHub, regex del archivo de la release, cómo leer la versión instalada y cómo instalar el archivo descargado. Para agregar uno, copia un bloque existente y agrega su clave a `PKGS`. La versión de AFFiNE se lee del metainfo de la app, porque flatpak no guarda la de un `.flatpak` suelto. balenaEtcher pide `sudo` al instalarse, porque usa `dnf`, y Vicinae también, porque su script oficial (que `custom-packages` baja en cada instalación y ejecuta con `--appimage`) instala en `/usr/local`. La extensión de Vicinae se instala con `gnome-extensions install --force` y su versión se lee de su `metadata.json`; GNOME la carga al volver a entrar a la sesión. MarkText se descomprime y reemplaza entera `/Applications/marktext.app`, y su versión se lee de su `Info.plist`. La app solo tiene firma ad-hoc, pero como la baja `curl` no queda en cuarentena y abre sin el aviso de Gatekeeper. El script usa arreglos asociativos, que piden bash 4 o más: en Mac corre con el `bash` de brew (está en `packages/brew`), no con el `/bin/bash` 3.2 del sistema.
+Cada programa se define en el script con cinco cosas: nombre, repo de GitHub, regex del archivo de la release, cómo leer la versión instalada y cómo instalar el archivo descargado. Para agregar uno, copia un bloque existente y agrega su clave a `PKGS`. La versión de AFFiNE se lee del metainfo de la app, porque flatpak no guarda la de un `.flatpak` suelto. balenaEtcher pide `sudo` al instalarse, porque usa `dnf`, y Vicinae también, porque su script oficial (que `custom-packages` baja en cada instalación y ejecuta con `--appimage`) instala en `/usr/local`. De yazi se sacan del `.zip` sus dos binarios, `yazi` y `ya`, a `~/.local/bin`. MarkText se descomprime y reemplaza entera `/Applications/marktext.app`, y su versión se lee de su `Info.plist`. La app solo tiene firma ad-hoc, pero como la baja `curl` no queda en cuarentena y abre sin el aviso de Gatekeeper. El script usa arreglos asociativos, que piden bash 4 o más: en Mac corre con el `bash` de brew (está en `packages/brew`), no con el `/bin/bash` 3.2 del sistema.
 
 ## Instalación manual (sin `install.sh`)
 
@@ -258,23 +254,8 @@ sudo usermod -aG docker $USER
 # Apps gráficas
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user -y flathub $(sed 's/#.*//' packages/flatpak)
-# AFFiNE, git-flow-next, lazygit, lazydocker, balenaEtcher, Vicinae y (en GNOME) la extensión de Vicinae: no están en dnf ni en Flathub, se bajan de GitHub
+# AFFiNE, git-flow-next, lazygit, lazydocker, yazi, balenaEtcher y Vicinae: no están en dnf ni en Flathub, se bajan de GitHub
 ./custom-packages/.local/bin/custom-packages install
-# Solo GNOME: Ghostty, del COPR comunitario
-sudo dnf copr enable -y scottames/ghostty && sudo dnf install -y ghostty
-```
-
-**Solo GNOME** (Vicinae: extensión, servicio y atajos; después, cerrar sesión y volver a entrar):
-
-```bash
-gnome-extensions enable vicinae@dagimg-dot   # o desde la app Extensiones, después de volver a entrar
-systemctl --user enable vicinae.service
-# Super+Espacio queda libre para Vicinae; el idioma del teclado, solo en su tecla
-gsettings set org.gnome.desktop.wm.keybindings switch-input-source "['XF86Keyboard']"
-gsettings set org.gnome.desktop.wm.keybindings switch-input-source-backward "['<Shift>XF86Keyboard']"
-# Atajos: en Configuración > Teclado > Atajos personalizados
-#   Vicinae            vicinae toggle                                                    Super+Espacio
-#   Vicinae clipboard  vicinae deeplink vicinae://launch/clipboard/history?toggle=true   Super+Shift+V
 ```
 
 **Mac:**
@@ -315,11 +296,7 @@ chmod 600 ~/.dotfiles/ssh/.ssh/config
 
 # Linux
 stow -t ~ --no-folding --ignore='Library' vscodium
-stow -t ~ --no-folding vicinae
-# Solo KDE
-stow -t ~ --no-folding konsole
-# Solo GNOME
-stow -t ~ --no-folding ghostty
+stow -t ~ --no-folding vicinae konsole
 
 # Mac
 stow -t ~ --no-folding --ignore='\.var' vscodium
@@ -443,16 +420,16 @@ Supongamos que quieres versionar la configuración de `btop`, que vive en `~/.co
 
 ### Cómo está organizado
 
-Cada paso es una función (`install_font`, `install_ghostty_gnome`, `install_node`…), agrupadas en secciones numeradas (`# --- 1. Paquetes ---`, `# --- 2. Symlinks con Stow ---`…). Al final, `main` las llama en orden: para saber qué hace el script y en qué orden, basta con leer `main`. De arriba abajo, el archivo tiene:
+Cada paso es una función (`install_font`, `install_oh_my_zsh`, `install_node`…), agrupadas en secciones numeradas (`# --- 1. Paquetes ---`, `# --- 2. Symlinks con Stow ---`…). Al final, `main` las llama en orden: para saber qué hace el script y en qué orden, basta con leer `main`. De arriba abajo, el archivo tiene:
 
 - **Constantes:** `DOTFILES` (la carpeta del repo), `PACKAGES`, `BACKUP_DIR`, `NVM_RELEASE` y `LOG`, todas `readonly`. Como `install_node` hace `source` de `nvm.sh` y un `readonly` global no se puede redeclarar con `local`, sus nombres no pueden coincidir con variables de nvm (por eso `NVM_RELEASE` y no `NVM_VERSION`).
 - **Funciones de ayuda** (tabla de abajo).
 - **Inicio**, que `main` ejecuta antes de los pasos:
   - `parse_args`: acepta `-n`/`--dry-run` y termina con error ante cualquier otra opción, para que un `--dry-run` mal escrito no haga la instalación real. Deja `DRY_RUN` (`yes` o `no`).
   - `start_log`: desde ahí, toda la salida va también a `LOG` (`~/.local/state/dotfiles/install.log`), y la trampa `ERR` (que arma `arm_err_trap`) anota el comando y la línea de cualquier error. `install_node` la desarma mientras corre nvm, porque nvm hace un `which node` que falla a propósito y la trampa lo reportaría como error, con un número de línea de `nvm.sh` que en `install.sh` no existe.
-  - `detect_system`: deja `OS` (`Darwin` o `Linux`) y `KDE` (`yes` o `no`).
+  - `detect_system`: deja `OS` (`Darwin` o `Linux`). En Linux exige Fedora con KDE Plasma.
 
-  `DRY_RUN`, `OS` y `KDE` quedan `readonly` en cuanto `main` los define. `on_exit` corre al salir: detiene la renovación de sudo y, si hubo error, dice dónde está el log. Si un paso necesita hacer algo al salir, agrégalo a `on_exit`: otro `trap … EXIT` lo reemplazaría.
+  `DRY_RUN` y `OS` quedan `readonly` en cuanto `main` los define. `on_exit` corre al salir: detiene la renovación de sudo y, si hubo error, dice dónde está el log. Si un paso necesita hacer algo al salir, agrégalo a `on_exit`: otro `trap … EXIT` lo reemplazaría.
 - **Los pasos**, en sus secciones numeradas, y `main "$@"` al final.
 
 El script también tiene que funcionar con el bash 3.2 de un Mac recién instalado, porque se ejecuta antes de que exista el bash de brew: nada de `mapfile`, arreglos asociativos ni `${var,,}`.
@@ -467,10 +444,6 @@ Funciones de ayuda:
 | `list archivo` | Lee una lista de `packages/` sin comentarios |
 | `sudo_once` | Pide la contraseña de sudo si todavía no la pidió y la mantiene viva hasta el final. **Llámala antes de cada `run sudo …`** (o de un instalador que use sudo) |
 | `stow_pkg paquete [regex]` | Respalda los conflictos y enlaza el paquete. El segundo argumento es opcional y se pasa a `--ignore` |
-| `is_gnome` | Verdadero en Fedora con GNOME (`OS` es `Linux` y `KDE` es `no`) |
-| `gsettings_add schema clave valor` | Agrega un valor a una lista de gsettings, si no está ya |
-| `gsettings_set schema clave valor` | Cambia un valor de gsettings, si no lo tiene ya. El valor va en formato GVariant (`"'texto'"`, `false`…) |
-| `gnome_shortcut id nombre comando atajo` | Crea o actualiza un atajo de teclado personalizado de GNOME |
 | `tilde ruta` | Imprime la ruta con `~` en vez de `/home/esteban`. Da lo mismo en bash 3.2 y en bash 5, a diferencia de `${var/#$HOME/~}` |
 | `arm_err_trap` | Arma la trampa `ERR`. Está en una función porque `install_node` la desarma mientras corre nvm |
 
@@ -480,7 +453,7 @@ En la función `link_dotfiles`, agrégalo a la línea que corresponda:
 
 ```bash
 for pkg in zsh git ssh claude btop; do stow_pkg "$pkg"; done          # todos los equipos
-if [[ $KDE == yes ]]; then stow_pkg konsole; fi                       # solo KDE
+if [[ $OS == Darwin ]]; then stow_pkg ghostty; fi                    # solo Mac
 ```
 
 ### Agregar un paso
@@ -501,7 +474,7 @@ install_mi_herramienta() {
 - **Variables:** declara con `local` todas las que use la función. Una global solo se justifica si otro paso la necesita después, como `DOCKER_GROUP_ADDED`, que lee `print_manual_steps`.
 - **Instaladores con `curl … | bash`:** ponlos entre comillas dentro de `run bash -o pipefail -c '…'`. Las comillas hacen que con `--dry-run` no se descarguen. `-o pipefail` hace que el paso falle si falla la descarga: sin él, bash recibe un script vacío y termina bien.
 - **Instaladores que escriben en `.zshrc`:** muchos lo hacen (nvm, por ejemplo). Como `.zshrc` es un archivo del repo, busca en su documentación cómo evitarlo, como el `PROFILE=/dev/null` de nvm. Si alguno se cuela igual, al terminar el script avisa que hay archivos del repo modificados.
-- **Pasos que dependen del sistema:** la condición va en `main`, alrededor de la llamada, con `[[ $OS == Darwin ]]`, `[[ $KDE == yes ]]` o `is_gnome`. Si solo cambia una parte del paso, la condición puede ir dentro de la función, como en `install_font`.
+- **Pasos que dependen del sistema:** la condición va en `main`, alrededor de la llamada, con `[[ $OS == Darwin ]]` o `[[ $OS == Linux ]]`. Si solo cambia una parte del paso, la condición puede ir dentro de la función, como en `install_font`.
 - **Mensajes con rutas:** pásalas por `tilde` (`info "log en $(tilde "$LOG")"`) y no por `${var/#$HOME/~}`: esa sustitución expande la tilde en bash 5 y no en bash 3.2, así que imprime mal en uno de los dos.
 - **Salir antes:** usa `return`, no `exit`. Y no termines una función con `[[ … ]] && algo`: si la condición es falsa, la función devuelve 1 y, con `set -e`, el script se detiene.
 
